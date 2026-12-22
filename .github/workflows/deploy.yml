@@ -14,14 +14,10 @@ env:
 jobs:
   tag:
     runs-on: ubuntu-latest
-    container:
-      image: docker.io/jsleight1/healthdatascotland:latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
-        with:
-          path: ${{ github.sha }}
       - name: Create and push tag
         run: |
           git config --global --add safe.directory /__w/healthdatascotland/healthdatascotland
