@@ -1,0 +1,123 @@
+on:
+  push:
+    # branches: [main]
+    branches: 37-set-up-ci-to-create-azure-container-revision
+  release:
+    types: [published]
+  workflow_dispatch:
+
+name: Deploy
+
+env:
+  RVERSION: 4.4.2
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    container:
+      image: docker.io/jsleight1/healthdatascotland:latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create and push tag
+        run: |
+          git config --global --add safe.directory /__w/healthdatascotland/healthdatascotland
+          VERSION=$(grep '^Version:' DESCRIPTION | awk '{print $2}')
+          echo "Package version: $VERSION"
+          git tag "v$VERSION"
+          git push origin "v$VERSION"
+  # document:
+  #   needs: tag
+  #   runs-on: ubuntu-24.04-arm
+  #   container:
+  #     image: docker.io/jsleight1/healthdatascotland:latest
+  #     options: --user root
+  #   permissions:
+  #     contents: write
+  #   concurrency:
+  #     group: pkgdown-${{ github.event_name != 'pull_request' || github.run_id }}
+  #   env:
+  #     GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+  #   permissions:
+  #     contents: write
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: r-lib/actions/setup-pandoc@v2
+  #     - uses: r-lib/actions/setup-r@v2.11.0
+  #       with:
+  #         r-version: '4.4.2'
+  #         install-r: false
+  #     - name: Add libPaths
+  #       run: |
+  #         echo -e '.libPaths(c("/usr/local/lib/R/site-library", "/usr/local/lib/R/library"))' > .Rprofile
+  #       shell: bash
+  #     - name: Build site
+  #       run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
+  #       shell: Rscript {0}
+  #     - name: Deploy to GitHub pages 🚀
+  #       if: github.event_name != 'pull_request'
+  #       uses: JamesIves/github-pages-deploy-action@v4.5.0
+  #       with:
+  #         clean: false
+  #         branch: gh-pages
+  #         folder: docs
+  # dockerise:
+  #   needs: document
+  #   runs-on: ubuntu-24.04-arm
+  #   permissions: read-all
+  #   env:
+  #     GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+  #   steps:
+  #   - uses: actions/checkout@v4
+  #   - name: Login to Docker Hub
+  #     uses: docker/login-action@v3
+  #     with:
+  #       username: ${{ vars.DOCKERHUB_USERNAME }}
+  #       password: ${{ secrets.DOCKERHUB_TOKEN }}
+  #   - name: Get R package version
+  #     run: |
+  #       version=$(grep Version DESCRIPTION | grep -o "[0-9.]\+")
+  #       echo "packageVersion=${version}" >> $GITHUB_ENV
+  #     shell: bash {0}
+  #   - name: Set up QEMU
+  #     uses: docker/setup-qemu-action@v3
+  #   - name: Set up Docker Buildx
+  #     uses: docker/setup-buildx-action@v3
+  #   - name: Build and push
+  #     uses: docker/build-push-action@v6
+  #     with:
+  #       platforms: linux/arm64, linux/amd64
+  #       push: true
+  #       build-args: |
+  #         RVERSION=${{ env.RVERSION }}
+  #       tags: |
+  #         ${{ vars.DOCKERHUB_USERNAME }}/healthdatascotland:latest
+  #         ${{ vars.DOCKERHUB_USERNAME }}/healthdatascotland:development
+  #         ${{ vars.DOCKERHUB_USERNAME }}/healthdatascotland:R${{ env.RVERSION }}-v${{ env.packageVersion }}-latest
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+    - uses: actions/checkout@v4
+    - name: Get R package version
+      run: |
+        version=$(grep Version DESCRIPTION | grep -o "[0-9.]\+")
+        echo "packageVersion=${version}" >> $GITHUB_ENV
+    - name: Log in to Azure
+      uses: azure/login@v2
+      with:
+        client-id: ${{ secrets.AZURE_CLIENT_ID }}
+        tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+        subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+    # - name: Create new revision of Azure Container App
+    #   run: |
+    #     SAFE_SUFFIX=$(echo "r${{ env.RVERSION }}-v${{ env.packageVersion }}-latest" | tr '[:upper:]' '[:lower:]' | sed 's/[./]/-/g')
+    #     az containerapp update \
+    #       --name ${{ vars.AZURE_CONTAINER_APP_NAME }} \
+    #       --resource-group ${{ vars.AZURE_RESOURCE_GROUP }} \
+    #       --image ${{ vars.DOCKERHUB_USERNAME }}/healthdatascotland:R${{ env.RVERSION }}-v${{ env.packageVersion }}-latest \
+    #       --revision-suffix $SAFE_SUFFIX
