@@ -1,3 +1,7 @@
+# HealthDataScotland 2.2.6
+
+* Fix document stage R version in `deploy.yml`.
+
 # HealthDataScotland 2.2.5
 
 * Combine `dockerise.yml`, `pkgdown.yml` and add new `tag` stage into `deploy.yml` github CI workflow.
