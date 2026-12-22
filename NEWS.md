@@ -1,3 +1,8 @@
+# HealthDataScotland 2.2.5
+
+* Combine `dockerise.yml`, `pkgdown.yml` and add new `tag` stage into `deploy.yml` github CI workflow.
+* Automate deployment of new Azure Container App revision via GitHub CI `deploy.yml`.
+
 # HealthDataScotland 2.2.4
 
 * Refactor `hospital` object UI to present list of specialty line plots rather than combined plot to prevent CSS branding mismatches.
