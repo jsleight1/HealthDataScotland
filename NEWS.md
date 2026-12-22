@@ -1,3 +1,7 @@
+# HealthDataScotland 2.2.7
+
+* Fix `test-coverage.yml`.
+
 # HealthDataScotland 2.2.6
 
 * Fix document stage R version in `deploy.yml`.
