@@ -29,7 +29,7 @@ jobs:
   #         git tag "v$VERSION"
   #         git push origin "v$VERSION"
   document:
-    needs: tag
+    # needs: tag
     runs-on: ubuntu-latest
     container:
       image: docker.io/jsleight1/healthdatascotland:latest
