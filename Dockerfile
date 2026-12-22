@@ -33,6 +33,9 @@ RUN target=$(echo "$TARGETPLATFORM" | sed "s/\//-/") \
     && curl -LO "$quarto_file" && \
     gdebi --non-interactive quarto-1.8.24-$target.deb
 
+# Install codecov
+RUN curl -Os https://cli.codecov.io/latest/linux-arm64/codecov && chmod +x codecov
+
 # Install brave-browser required for shinytest2
 RUN curl -fsS https://dl.brave.com/install.sh | sh
 
