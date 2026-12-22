@@ -14,6 +14,9 @@ env:
 jobs:
   tag:
     runs-on: ubuntu-latest
+    container:
+      image: docker.io/jsleight1/healthdatascotland:latest
+      options: --user root
     permissions:
       contents: write
     steps:
