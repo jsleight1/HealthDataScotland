@@ -1,10 +1,6 @@
-# HealthDataScotland 2.2.8
-
-* Remove container use in `test-coverage.yml` to favour dependency install.
-
 # HealthDataScotland 2.2.7
 
-* Fix `test-coverage.yml`.
+* Remove container use in `test-coverage.yml` to favour dependency install.
 
 # HealthDataScotland 2.2.6
 
