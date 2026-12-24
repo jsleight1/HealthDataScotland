@@ -1,6 +1,6 @@
 # HealthDataScotland 2.2.7
 
-* Remove container use in `test-coverage.yml` to favour dependency install.
+* Include `codecov` executable in dockerfile.
 
 # HealthDataScotland 2.2.6
 
