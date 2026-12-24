@@ -1,6 +1,7 @@
 # HealthDataScotland 2.2.6
 
 * Fix document stage R version in `deploy.yml`.
+* Update `codecov/codecov-action` version in `test-coverage.yaml`.
 
 # HealthDataScotland 2.2.5
 

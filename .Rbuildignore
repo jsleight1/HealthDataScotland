@@ -14,3 +14,4 @@ _disable_autoload.R
 ^pkgdown$
 ^vignettes/\.quarto$
 ^vignettes/*_files$
+^.cache$
