@@ -1,7 +1,7 @@
 # HealthDataScotland 2.2.6
 
 * Fix document stage R version in `deploy.yml`.
-* Include `codecov` executable in dockerfile.
+* Update `codecov/codecov-action` version in `test-coverage.yaml`.
 
 # HealthDataScotland 2.2.5
 
