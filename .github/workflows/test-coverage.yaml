@@ -36,7 +36,7 @@ jobs:
         shell: Rscript {0}
       - uses: codecov/codecov-action@v7
         with:
-          # fail_ci_if_error: ${{ github.event_name != 'pull_request' && true || false }}
+          fail_ci_if_error: ${{ github.event_name != 'pull_request' && true || false }}
           files: ./cobertura.xml
           plugin: noop
           disable_search: true
@@ -48,7 +48,7 @@ jobs:
           find '${{ runner.temp }}/package' -name 'testthat.Rout*' -exec cat '{}' \; || true
         shell: bash
       - name: Upload test results
-        # if: failure()
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: coverage-test-failures
