@@ -47,7 +47,7 @@ ENV HOME=/home/app
 WORKDIR /home/app
 
 # Install packages required for HealthDataScotland
-RUN git clone --branch 53-fix-codecov-deployment-issue --single-branch --depth 1 https://github.com/jsleight1/HealthDataScotland.git .
+RUN git clone https://github.com/jsleight1/HealthDataScotland.git .
 RUN rm -rf .Rprofile renv
 RUN Rscript -e "install.packages('renv')"
 RUN Rscript -e "renv::restore()"
